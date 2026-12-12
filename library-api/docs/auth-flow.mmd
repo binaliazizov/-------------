@@ -1,0 +1,19 @@
+sequenceDiagram
+    autonumber
+    participant C as Клиент
+    participant R as Route + middleware
+    participant S as AuthService
+    participant DB as PostgreSQL
+    C->>R: POST /api/auth/login {email, password}
+    R->>R: validate(loginBody)
+    R->>S: login(email, password)
+    S->>DB: найти пользователя по email
+    DB-->>S: пользователь + passwordHash
+    S->>S: argon2.verify(passwordHash, password)
+    S-->>C: 200 {user, accessToken (JWT)}
+    C->>R: GET /api/loans/my<br/>Authorization: Bearer accessToken
+    R->>R: requireAuth: jwt.verify(token)
+    R->>DB: загрузить пользователя по sub
+    DB-->>R: user (id, role)
+    R->>R: requireRole(...): проверка роли
+    R-->>C: 200 данные / 401 / 403

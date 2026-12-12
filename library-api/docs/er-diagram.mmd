@@ -1,0 +1,46 @@
+erDiagram
+    users ||--o{ loans : "оформляет"
+    books ||--o{ loans : "выдаётся"
+    authors ||--o{ books : "написал"
+    genres ||--o{ books : "относится к"
+
+    users {
+        int id PK
+        string email UK
+        string name
+        string passwordHash
+        Role role "user | admin"
+        datetime createdAt
+    }
+    authors {
+        int id PK
+        string fullName UK
+        string country
+        int birthYear
+    }
+    genres {
+        int id PK
+        string name UK
+        string description
+    }
+    books {
+        int id PK
+        string title
+        string isbn UK
+        int publishYear
+        string description
+        int totalCopies
+        int availableCopies
+        int authorId FK
+        int genreId FK
+        datetime createdAt
+        datetime updatedAt
+    }
+    loans {
+        int id PK
+        int userId FK
+        int bookId FK
+        datetime borrowedAt
+        datetime dueAt
+        datetime returnedAt
+    }

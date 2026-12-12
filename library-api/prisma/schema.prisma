@@ -1,0 +1,94 @@
+// Схема базы данных «Система управления библиотекой».
+// Документация: https://www.prisma.io/docs/orm/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  user
+  admin
+}
+
+/// Пользователь системы (читатель или администратор)
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         Role     @default(user)
+  createdAt    DateTime @default(now())
+
+  loans Loan[]
+
+  @@map("users")
+}
+
+/// Автор книги
+model Author {
+  id        Int     @id @default(autoincrement())
+  fullName  String  @unique
+  country   String?
+  birthYear Int?
+
+  books Book[]
+
+  @@map("authors")
+}
+
+/// Жанр книги
+model Genre {
+  id          Int     @id @default(autoincrement())
+  name        String  @unique
+  description String?
+
+  books Book[]
+
+  @@map("genres")
+}
+
+/// Книга — основная сущность. Учёт экземпляров ведётся счётчиками
+/// totalCopies (всего) и availableCopies (свободно).
+model Book {
+  id              Int      @id @default(autoincrement())
+  title           String
+  isbn            String   @unique
+  publishYear     Int
+  description     String?
+  totalCopies     Int      @default(1)
+  availableCopies Int      @default(1)
+  authorId        Int
+  genreId         Int
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  author Author @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  genre  Genre  @relation(fields: [genreId], references: [id], onDelete: Restrict)
+  loans  Loan[]
+
+  @@index([authorId])
+  @@index([genreId])
+  @@map("books")
+}
+
+/// Выдача книги читателю. Владелец (userId) определяется сервером по JWT.
+model Loan {
+  id         Int       @id @default(autoincrement())
+  userId     Int
+  bookId     Int
+  borrowedAt DateTime  @default(now())
+  dueAt      DateTime
+  returnedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  book Book @relation(fields: [bookId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@index([bookId])
+  @@map("loans")
+}

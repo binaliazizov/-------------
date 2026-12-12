@@ -1,0 +1,10 @@
+flowchart LR
+    C["Клиент<br/>(браузер, REST Client, curl)"] -->|"HTTP + JSON"| R["Route<br/>маршрут + middleware<br/>(requireAuth, requireRole, validate)"]
+    R --> K["Controller<br/>принимает запрос,<br/>формирует ответ"]
+    K --> S["Service<br/>бизнес-логика"]
+    S --> P["Prisma ORM"]
+    P --> D[("PostgreSQL")]
+    R -. "ошибка" .-> E["errorHandler<br/>(400, 401, 403, 404, 409, 500)"]
+    K -. "ошибка" .-> E
+    S -. "ошибка" .-> E
+    E -->|"JSON { error }"| C

@@ -1,0 +1,22 @@
+# Зависимости
+node_modules/
+
+# Секреты и локальная конфигурация — НИКОГДА не публиковать
+.env
+.env.*
+!.env.example
+
+# Логи и служебные файлы
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Редакторы
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Сгенерированное
+coverage/
+dist/

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Библиотека — управление фондом</title>
+  <meta name="description" content="Учебный фронтенд к REST API системы управления библиотекой">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar__inner">
+      <a class="brand" href="/" aria-label="Библиотека — на главную">
+        <span class="brand__mark" aria-hidden="true">Б</span>
+        <span class="brand__text">Библиотека<small>REST API · Node.js · Prisma · PostgreSQL</small></span>
+      </a>
+      <nav class="nav" id="nav" aria-label="Разделы">
+        <button class="nav__btn is-active" data-view="catalog">Каталог</button>
+        <button class="nav__btn" data-view="loans" hidden>Мои книги</button>
+        <button class="nav__btn" data-view="admin" hidden>Администрирование</button>
+      </nav>
+      <div class="auth" id="auth"></div>
+    </div>
+  </header>
+
+  <main class="wrap" id="view"></main>
+
+  <footer class="footer wrap">
+    Курсовая работа по ПМ4 «Разработка браузерных приложений» · тема: «Разработка REST API для системы управления библиотекой»
+  </footer>
+
+  <dialog id="dialog" class="dialog"></dialog>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

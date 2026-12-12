@@ -1,0 +1,136 @@
+### Запросы для демонстрации на защите.
+### Расширение VS Code: «REST Client» (humao.rest-client). Нажмите «Send Request» над строкой запроса.
+
+@host = http://localhost:3000
+
+### 1. Проверка работы сервера
+GET {{host}}/api/health
+
+### 2. Каталог (guest, без токена): список книг со связанными автором и жанром
+GET {{host}}/api/books?limit=5
+
+### 3. Одна книга по ID
+GET {{host}}/api/books/1
+
+### 4. Автор вместе со своими книгами
+GET {{host}}/api/authors/3
+
+### 5. Регистрация (роль всегда user, даже если прислать role: admin)
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "student@example.com",
+  "name": "Студент Колледжа",
+  "password": "Password123",
+  "role": "admin"
+}
+
+### 6. Вход обычного пользователя (получение JWT)
+# @name loginUser
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "user@library.kz",
+  "password": "User12345!"
+}
+
+### Токен пользователя (подставляется автоматически из запроса выше)
+@userToken = {{loginUser.response.body.data.accessToken}}
+
+### 7. Вход администратора
+# @name loginAdmin
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@library.kz",
+  "password": "Admin123!"
+}
+
+@adminToken = {{loginAdmin.response.body.data.accessToken}}
+
+### 8. Запрос БЕЗ JWT -> 401
+GET {{host}}/api/loans/my
+
+### 9. Профиль по токену -> 200
+GET {{host}}/api/auth/me
+Authorization: Bearer {{userToken}}
+
+### 10. user пытается создать книгу -> 403
+POST {{host}}/api/books
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "title": "Новая книга",
+  "isbn": "978-5-00000-999-9",
+  "publishYear": 2024,
+  "authorId": 1,
+  "genreId": 1
+}
+
+### 11. admin создаёт книгу -> 201
+POST {{host}}/api/books
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "title": "Новая книга",
+  "isbn": "978-5-00000-999-9",
+  "publishYear": 2024,
+  "totalCopies": 2,
+  "authorId": 1,
+  "genreId": 1
+}
+
+### 12. admin изменяет книгу (PATCH) — укажите реальный id вместо 9
+PATCH {{host}}/api/books/9
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "title": "Новая книга (изд. 2)",
+  "totalCopies": 3
+}
+
+### 13. admin удаляет книгу (DELETE) — укажите реальный id вместо 9
+DELETE {{host}}/api/books/9
+Authorization: Bearer {{adminToken}}
+
+### 14. Ошибка валидации -> 400
+POST {{host}}/api/books
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "title": "",
+  "isbn": "bad",
+  "publishYear": "abc"
+}
+
+### 15. user берёт книгу (владелец определяется по токену)
+POST {{host}}/api/loans
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "bookId": 2
+}
+
+### 16. Мои выдачи
+GET {{host}}/api/loans/my
+Authorization: Bearer {{userToken}}
+
+### 17. user запрашивает все выдачи -> 403
+GET {{host}}/api/loans
+Authorization: Bearer {{userToken}}
+
+### 18. admin: все выдачи -> 200
+GET {{host}}/api/loans
+Authorization: Bearer {{adminToken}}
+
+### 19. admin: список пользователей -> 200 (без passwordHash)
+GET {{host}}/api/users
+Authorization: Bearer {{adminToken}}
